@@ -17,7 +17,6 @@
 
 package io.microsphere.apidocs.springfox.boot.autoconfigure;
 
-
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -40,21 +39,6 @@ import static org.springframework.boot.test.context.SpringBootTest.WebEnvironmen
 )
 @EnableAutoConfiguration
 class SpringfoxAutoConfigurationTest {
-
-//    private static FixedHostPortGenericContainer zookeeper;
-//
-//    @BeforeAll
-//    static void beforeAll() {
-//        zookeeper = (FixedHostPortGenericContainer) new FixedHostPortGenericContainer("zookeeper")
-//                .withFixedExposedPort(2181, 2181)
-//                .waitingFor(forLogMessage("Started ServerConnector", 1));
-//        zookeeper.start();
-//    }
-//
-//    @AfterAll
-//    static void afterAll() {
-//        zookeeper.stop();
-//    }
 
     @Test
     void test() {

@@ -1,30 +1,41 @@
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the "License"); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 package io.microsphere.apidocs.springfox.documentation.dubbo.compiler;
 
 import io.microsphere.logging.Logger;
+import org.apache.dubbo.common.compiler.Compiler;
 import org.apache.dubbo.common.compiler.support.AbstractCompiler;
-import org.springframework.util.FileSystemUtils;
 
 import javax.tools.DiagnosticCollector;
 import javax.tools.JavaCompiler;
 import javax.tools.JavaFileObject;
 import javax.tools.StandardJavaFileManager;
-import javax.tools.StandardLocation;
-import javax.tools.ToolProvider;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.Writer;
-import java.lang.management.ManagementFactory;
 import java.lang.management.RuntimeMXBean;
 import java.lang.reflect.Method;
 import java.net.URISyntaxException;
 import java.net.URL;
 import java.net.URLClassLoader;
 import java.nio.charset.Charset;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -33,7 +44,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.jar.JarFile;
-import java.util.stream.Stream;
 
 import static io.microsphere.collection.Lists.ofList;
 import static io.microsphere.constants.PathConstants.SLASH_CHAR;
@@ -41,15 +51,32 @@ import static io.microsphere.constants.SymbolConstants.DOT_CHAR;
 import static io.microsphere.logging.LoggerFactory.getLogger;
 import static io.microsphere.reflect.MethodUtils.findMethod;
 import static io.microsphere.util.StringUtils.split;
+import static java.io.File.pathSeparatorChar;
+import static java.lang.management.ManagementFactory.getRuntimeMXBean;
+import static java.nio.charset.StandardCharsets.UTF_8;
+import static java.nio.file.Files.copy;
+import static java.nio.file.Files.createDirectory;
+import static java.nio.file.Files.createTempDirectory;
+import static java.nio.file.Files.isDirectory;
+import static java.nio.file.Files.isRegularFile;
+import static java.nio.file.Files.readAllBytes;
+import static java.nio.file.Paths.get;
 import static java.util.Collections.emptyList;
 import static java.util.Collections.singleton;
 import static java.util.Collections.singletonMap;
 import static java.util.Collections.unmodifiableList;
+import static java.util.Locale.getDefault;
+import static java.util.stream.Stream.of;
+import static javax.tools.StandardLocation.CLASS_OUTPUT;
+import static javax.tools.StandardLocation.CLASS_PATH;
+import static javax.tools.ToolProvider.getSystemJavaCompiler;
+import static org.springframework.util.FileSystemUtils.deleteRecursively;
 
 /**
- * JDK {@link Compiler} is compatible with FAT-JAR or normal File System
+ * JDK {@link Compiler} implementation is compatible with FAT-JAR or normal File System
  *
  * @author <a href="mailto:mercyblitz@gmail.com">Mercy</a>
+ * @since 1.0.0
  */
 public class JdkCompiler extends AbstractCompiler {
 
@@ -61,7 +88,7 @@ public class JdkCompiler extends AbstractCompiler {
 
     private static final List<String> OPTIONS = ofList(split(JAVAC_OPTIONS, ' '));
 
-    private static final Class[] parameterTypes = new Class[]{String.class, byte[].class, int.class, int.class};
+    private static final Class<?>[] parameterTypes = new Class<?>[]{String.class, byte[].class, int.class, int.class};
 
     private static final Method defineClassMethod = findMethod(ClassLoader.class, "defineClass", parameterTypes);
 
@@ -97,9 +124,9 @@ public class JdkCompiler extends AbstractCompiler {
 
     public JdkCompiler(ClassLoader classLoader) {
         this.classLoader = classLoader == null ? Thread.currentThread().getContextClassLoader() : classLoader;
-        this.compiler = ToolProvider.getSystemJavaCompiler();
-        this.locale = Locale.getDefault();
-        this.charset = StandardCharsets.UTF_8;
+        this.compiler = getSystemJavaCompiler();
+        this.locale = getDefault();
+        this.charset = UTF_8;
     }
 
     public Class<?> compile(String source) throws Throwable {
@@ -111,7 +138,7 @@ public class JdkCompiler extends AbstractCompiler {
         this.targetDirectory = targetPath.toFile();
         this.outputDirectory = makeOutputDirectory();
         this.classPathFiles = resolveClassPathFiles();
-        logger.info("The compiler is initialized , the target path : '{}'", targetPath);
+        logger.info("The compiler is initialized, the target path: '{}'", targetPath);
     }
 
     public void enableBatch() {
@@ -171,8 +198,8 @@ public class JdkCompiler extends AbstractCompiler {
             try (StandardJavaFileManager javaFileManager = compiler.getStandardFileManager(diagnosticCollector, locale, charset)) {
                 File outputDirectory = this.outputDirectory;
                 List<File> classpathFiles = this.classPathFiles;
-                javaFileManager.setLocation(StandardLocation.CLASS_OUTPUT, singleton(outputDirectory));
-                javaFileManager.setLocation(StandardLocation.CLASS_PATH, classpathFiles);
+                javaFileManager.setLocation(CLASS_OUTPUT, singleton(outputDirectory));
+                javaFileManager.setLocation(CLASS_PATH, classpathFiles);
                 List<JavaFileObject> compilationUnits = new ArrayList<>(size);
 
                 for (Map.Entry<String, String> entry : sourceCodeMap.entrySet()) {
@@ -187,7 +214,7 @@ public class JdkCompiler extends AbstractCompiler {
                 JavaCompiler.CompilationTask task = compiler.getTask(out, javaFileManager, diagnosticCollector, OPTIONS, null, compilationUnits);
                 Boolean result = task.call();
 
-                logger.info("The result of the compilation ：{} , cost : {} ms , path : '{}' , classes : {} , diagnostics : {}", result,
+                logger.info("The result of the compilation: {}, cost: {} ms, path: '{}', classes: {}, diagnostics: {}", result,
                         System.currentTimeMillis() - startTime, outputDirectory, classFiles.keySet(), diagnosticCollector.getDiagnostics());
 
             }
@@ -229,8 +256,8 @@ public class JdkCompiler extends AbstractCompiler {
 
     private void removeTargetDirectory() {
         if (this.targetDirectory != null) {
-            FileSystemUtils.deleteRecursively(targetDirectory);
-            logger.info("The target directory[ path : '{}'] was removed", targetPath);
+            deleteRecursively(targetDirectory);
+            logger.info("The target directory[path: '{}'] was removed", targetPath);
         }
     }
 
@@ -242,19 +269,19 @@ public class JdkCompiler extends AbstractCompiler {
 
     private File makeOutputDirectory() throws IOException {
         Path outputPath = targetPath.resolve("out");
-        Files.createDirectory(outputPath);
+        createDirectory(outputPath);
         File outputDirectory = outputPath.toFile();
         return outputDirectory;
     }
 
     private Class<?> loadClass(String className, File classFile) throws Throwable {
-        byte[] bytes = Files.readAllBytes(classFile.toPath());
+        byte[] bytes = readAllBytes(classFile.toPath());
         Class<?> compiledClass = (Class) defineClassMethod.invoke(classLoader, className, bytes, 0, bytes.length);
         return compiledClass;
     }
 
     private Path makeTargetPath() throws IOException {
-        Path targetPath = Files.createTempDirectory("target");
+        Path targetPath = createTempDirectory("target");
         return targetPath;
     }
 
@@ -290,8 +317,8 @@ public class JdkCompiler extends AbstractCompiler {
                 URL[] urls = urlClassLoader.getURLs();
                 classPathFiles = new ArrayList<>(urls.length);
                 for (URL url : urls) {
-                    Path path = Paths.get(url.toURI());
-                    if (Files.isRegularFile(path) || Files.isDirectory(path)) {
+                    Path path = get(url.toURI());
+                    if (isRegularFile(path) || isDirectory(path)) {
                         classPathFiles.add(path.toFile());
                     }
                 }
@@ -316,12 +343,12 @@ public class JdkCompiler extends AbstractCompiler {
                 targetFile.getParentFile().mkdirs();
                 if (!jarEntry.isDirectory()) {
                     try (InputStream inputStream = jarFile.getInputStream(jarEntry)) {
-                        Files.copy(inputStream, targetFile.toPath());
+                        copy(inputStream, targetFile.toPath());
                         if (!directory) {
                             classPathFiles.add(targetFile);
                         }
                     } catch (IOException e) {
-                        logger.error("JarEntry[name : '{}'] read error", entryName, e);
+                        logger.error("JarEntry[name: '{}'] read error", entryName, e);
                     }
                 }
             }
@@ -332,7 +359,7 @@ public class JdkCompiler extends AbstractCompiler {
     }
 
     private static List<File> findFileSystemClassPathFiles() {
-        RuntimeMXBean runtimeMXBean = ManagementFactory.getRuntimeMXBean();
+        RuntimeMXBean runtimeMXBean = getRuntimeMXBean();
         List<File> classPathFiles = new LinkedList<>();
         // Bootstrap Class Path
         if (runtimeMXBean.isBootClassPathSupported()) {
@@ -344,9 +371,9 @@ public class JdkCompiler extends AbstractCompiler {
     }
 
     private static void addClassPathFiles(List<File> classPathFiles, String classPath) {
-        String[] classPaths = split(classPath, File.pathSeparatorChar);
+        String[] classPaths = split(classPath, pathSeparatorChar);
         if (classPaths != null) {
-            Stream.of(classPaths).map(File::new).filter(File::exists).forEach(classPathFiles::add);
+            of(classPaths).map(File::new).filter(File::exists).forEach(classPathFiles::add);
         }
     }
 }

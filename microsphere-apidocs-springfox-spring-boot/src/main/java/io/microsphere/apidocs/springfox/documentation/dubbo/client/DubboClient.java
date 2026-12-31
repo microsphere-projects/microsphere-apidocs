@@ -46,6 +46,7 @@ import static org.springframework.util.StringUtils.hasText;
  * Dubbo Client
  *
  * @author <a href="mailto:mercyblitz@gmail.com">Mercy</a>
+ * @since 1.0.0
  */
 public class DubboClient implements EnvironmentAware, DisposableBean {
 
@@ -91,7 +92,7 @@ public class DubboClient implements EnvironmentAware, DisposableBean {
         // Get the proxy
         Object proxy = referenceConfig.get();
 
-        logger.info("The Dubbo proxy[interface : '{}' , implementation : '{}' ] was built , ReferenceConfig : {}", interfaceClass.getName(),
+        logger.info("The Dubbo proxy[interface: '{}', implementation: '{}'] was built, ReferenceConfig: {}", interfaceClass.getName(),
                 dubboServiceBeanClass.getName(), referenceConfig);
         return proxy;
     }
@@ -107,7 +108,7 @@ public class DubboClient implements EnvironmentAware, DisposableBean {
         if (annotation == null) {
             return emptyMap();
         }
-        logger.info("The Dubbo Service annotation '@{}' was found in the implementation class[type : '{}']",
+        logger.info("The Dubbo Service annotation '@{}' was found in the implementation class[type: '{}']",
                 annotation.annotationType().getSimpleName(), interfaceImplClass.getName());
         Map<String, Object> annotationAttributes = getAnnotationAttributes(annotation);
         return annotationAttributes;

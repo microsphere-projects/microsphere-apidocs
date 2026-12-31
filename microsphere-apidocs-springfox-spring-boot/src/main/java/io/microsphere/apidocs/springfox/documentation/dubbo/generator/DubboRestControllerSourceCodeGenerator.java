@@ -39,6 +39,7 @@ import static org.springframework.core.annotation.AnnotationUtils.synthesizeAnno
  * Dubbo {@link RestControllerSourceCodeGenerator}
  *
  * @author <a href="mailto:mercyblitz@gmail.com">Mercy</a>
+ * @since 1.0.0
  */
 public class DubboRestControllerSourceCodeGenerator extends RestControllerSourceCodeGenerator
         implements EnvironmentAware, BeanDefinitionRegistryPostProcessor {
@@ -83,12 +84,11 @@ public class DubboRestControllerSourceCodeGenerator extends RestControllerSource
             codeBuilder.append("return ");
         }
 
-
         String interfaceClassName = getTypeName(interfaceClass);
         String beanFieldName = getFieldName(interfaceClass);
         String dubboClientFieldName = getFieldName(DubboClient.class);
 
-        // dubboClient.getProxy(${interfaceClass},beanFieldName).${method.name}(...)
+        // dubboClient.getProxy(${interfaceClass}.class, ${beanFieldName}).${methodName}(...)
 
         generate(codeBuilder, dubboClientFieldName);
         generateDot(codeBuilder);

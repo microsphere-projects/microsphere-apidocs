@@ -22,7 +22,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.DefaultParameterNameDiscoverer;
 import org.springframework.core.ParameterNameDiscoverer;
-import org.springframework.util.ObjectUtils;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -30,7 +29,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.lang.annotation.Annotation;
 import java.lang.reflect.AnnotatedElement;
-import java.lang.reflect.Array;
 import java.lang.reflect.Method;
 import java.lang.reflect.Parameter;
 import java.lang.reflect.Type;
@@ -62,11 +60,14 @@ import static io.microsphere.constants.SymbolConstants.SPACE;
 import static io.microsphere.constants.SymbolConstants.SPACE_CHAR;
 import static io.microsphere.util.ClassUtils.isSimpleType;
 import static java.beans.Introspector.decapitalize;
+import static java.lang.reflect.Array.get;
+import static java.lang.reflect.Array.getLength;
 import static java.util.Collections.emptyMap;
 import static java.util.stream.Stream.of;
 import static org.springframework.core.annotation.AnnotatedElementUtils.getMergedAnnotation;
 import static org.springframework.core.annotation.AnnotationUtils.getAnnotationAttributes;
 import static org.springframework.core.annotation.AnnotationUtils.synthesizeAnnotation;
+import static org.springframework.util.ObjectUtils.isEmpty;
 import static org.springframework.util.ClassUtils.getUserClass;
 import static org.springframework.util.ReflectionUtils.findMethod;
 import static org.springframework.util.StringUtils.arrayToCommaDelimitedString;
@@ -76,6 +77,7 @@ import static org.springframework.util.StringUtils.hasText;
  * Abstract Delegating {@link ControllerSourceCodeGenerator} class for {@link RestController}
  *
  * @author <a href="mailto:mercyblitz@gmail.com">Mercy</a>
+ * @since 1.0.0
  */
 public abstract class RestControllerSourceCodeGenerator implements ControllerSourceCodeGenerator {
 
@@ -115,7 +117,7 @@ public abstract class RestControllerSourceCodeGenerator implements ControllerSou
     }
 
     protected void generatePackage(StringBuilder codeBuilder, Class<?> interfaceClass, Class<?> interfaceImplClass) {
-        final String packageName = getPackageName(interfaceImplClass, interfaceImplClass);
+        final String packageName = getPackageName(interfaceClass, interfaceImplClass);
         codeBuilder.append("package ").append(packageName);
         generateSeparator(codeBuilder);
         generateNewLine(codeBuilder);
@@ -530,7 +532,7 @@ public abstract class RestControllerSourceCodeGenerator implements ControllerSou
             Map<String, Object> annotationAttributes = getAnnotationAttributes(requestMapping, true);
             // remove "path" as alias
             String[] path = (String[]) annotationAttributes.remove("path");
-            String pathValue = ObjectUtils.isEmpty(path) ? SLASH : path[0];
+            String pathValue = isEmpty(path) ? SLASH : path[0];
             String pathOnControllerClass = resolveRequestMappingPathOnControllerClass(pathValue, interfaceClass, interfaceImplClass);
             // reset the "value" attribute as new path
             annotationAttributes.put("value", pathOnControllerClass);
@@ -666,13 +668,13 @@ public abstract class RestControllerSourceCodeGenerator implements ControllerSou
     }
 
     private String resolveAnnotationArrayAttribute(Object value) {
-        int length = Array.getLength(value);
+        int length = getLength(value);
         StringBuilder codeBuilder = new StringBuilder();
 
         generateStartBody(codeBuilder);
 
         for (int i = 0; i < length; i++) {
-            Object element = Array.get(value, i);
+            Object element = get(value, i);
             codeBuilder.append(resolveAnnotationAttribute(element));
             if (i < length - 1) {
                 generateComma(codeBuilder);
@@ -721,12 +723,12 @@ public abstract class RestControllerSourceCodeGenerator implements ControllerSou
         generate(codeBuilder, getTypeName(type));
     }
 
-    protected final void generateDoubleQuote(StringBuilder coderBuilder) {
-        generate(coderBuilder, DOUBLE_QUOTE_CHAR);
+    protected final void generateDoubleQuote(StringBuilder codeBuilder) {
+        generate(codeBuilder, DOUBLE_QUOTE_CHAR);
     }
 
-    protected final void generateDot(StringBuilder coderBuilder) {
-        generate(coderBuilder, DOT_CHAR);
+    protected final void generateDot(StringBuilder codeBuilder) {
+        generate(codeBuilder, DOT_CHAR);
     }
 
     protected final void generate(StringBuilder codeBuilder, char c) {

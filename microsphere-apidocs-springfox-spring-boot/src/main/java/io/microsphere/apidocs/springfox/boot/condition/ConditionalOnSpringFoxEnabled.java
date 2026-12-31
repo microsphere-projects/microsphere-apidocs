@@ -17,6 +17,7 @@
 
 package io.microsphere.apidocs.springfox.boot.condition;
 
+import io.microsphere.apidocs.springfox.constants.SpringPropertyConstants;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import springfox.documentation.spring.web.plugins.Docket;
@@ -31,9 +32,13 @@ import static java.lang.annotation.ElementType.TYPE;
 import static java.lang.annotation.RetentionPolicy.RUNTIME;
 
 /**
- * Provides a more succinct conditional
+ * The conditional annotation that enables the Springfox auto-configuration only when
+ * the Springfox {@link Docket} class is present on the classpath and the
+ * {@link SpringPropertyConstants#SPRING_FOX_ENABLED_PROPERTY_NAME Springfox enabled property} is not {@code false}.
  *
  * @author <a href="mailto:mercyblitz@gmail.com">Mercy</a>
+ * @see ConditionalOnClass
+ * @see ConditionalOnProperty
  * @since 1.0.0
  */
 @Target(TYPE)

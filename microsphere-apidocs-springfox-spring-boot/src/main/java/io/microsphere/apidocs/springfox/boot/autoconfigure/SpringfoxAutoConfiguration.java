@@ -17,7 +17,6 @@
 
 package io.microsphere.apidocs.springfox.boot.autoconfigure;
 
-
 import io.microsphere.apidocs.springfox.boot.condition.ConditionalOnSpringFoxEnabled;
 import io.microsphere.apidocs.springfox.documentation.dubbo.annotation.DubboDocumentation;
 import io.microsphere.apidocs.springfox.documentation.dubbo.beans.factory.ApiServiceDocumentBeanDefinitionProcessor;
@@ -69,7 +68,6 @@ import static springfox.documentation.spi.DocumentationType.SWAGGER_2;
 })
 @Import(value = {
         SpringfoxAutoConfiguration.SwaggerConfiguration.class
-
 })
 public class SpringfoxAutoConfiguration {
 

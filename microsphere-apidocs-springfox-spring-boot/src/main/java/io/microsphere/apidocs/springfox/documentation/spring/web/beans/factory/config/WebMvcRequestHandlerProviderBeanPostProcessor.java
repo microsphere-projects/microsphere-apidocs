@@ -35,10 +35,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
-import java.util.stream.StreamSupport;
 
 import static io.microsphere.reflect.FieldUtils.getFieldValue;
 import static java.util.stream.Collectors.toList;
+import static java.util.stream.StreamSupport.stream;
 import static springfox.documentation.builders.BuilderDefaults.nullToEmptyList;
 import static springfox.documentation.spi.service.contexts.Orderings.byPatternsCondition;
 
@@ -84,7 +84,7 @@ public class WebMvcRequestHandlerProviderBeanPostProcessor extends GenericBeanPo
                                     .equals(requestMappingInfoHandlerMapping.getClass()
                                             .getName())))
                     .map(toMappingEntries())
-                    .flatMap((entries -> StreamSupport.stream(entries.spliterator(), false)))
+                    .flatMap((entries -> stream(entries.spliterator(), false)))
                     .map(toRequestHandler())
                     .sorted(byPatternsCondition())
                     .collect(toList());
