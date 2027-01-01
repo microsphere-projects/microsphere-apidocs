@@ -21,7 +21,7 @@ import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 
 /**
- * {@link DubboProviderBootstrap} Test
+ * Dubbo provider bootstrap for testing
  *
  * @author <a href="mailto:mercyblitz@gmail.com">Mercy</a>
  * @see DubboProviderBootstrap

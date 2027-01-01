@@ -43,7 +43,7 @@ import static java.util.stream.Stream.of;
 import static org.springframework.util.ClassUtils.resolveClassName;
 
 /**
- * {@link BeanDefinitionRegistryPostProcessor} for API Service Swagger Document
+ * {@link BeanDefinitionRegistryPostProcessor} for API service Swagger documentation
  *
  * @author <a href="mailto:mercyblitz@gmail.com">Mercy</a>
  * @since 1.0.0

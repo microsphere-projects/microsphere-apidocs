@@ -52,6 +52,8 @@ import static io.microsphere.logging.LoggerFactory.getLogger;
 import static io.microsphere.reflect.MethodUtils.findMethod;
 import static io.microsphere.util.StringUtils.split;
 import static java.io.File.pathSeparatorChar;
+import static java.lang.System.currentTimeMillis;
+import static java.lang.Thread.currentThread;
 import static java.lang.management.ManagementFactory.getRuntimeMXBean;
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static java.nio.file.Files.copy;
@@ -73,7 +75,7 @@ import static javax.tools.ToolProvider.getSystemJavaCompiler;
 import static org.springframework.util.FileSystemUtils.deleteRecursively;
 
 /**
- * JDK {@link Compiler} implementation is compatible with FAT-JAR or normal File System
+ * JDK {@link Compiler} implementation compatible with fat JARs and normal file systems
  *
  * @author <a href="mailto:mercyblitz@gmail.com">Mercy</a>
  * @since 1.0.0
@@ -123,7 +125,7 @@ public class JdkCompiler extends AbstractCompiler {
     private Map<String, String> batchSourceCode;
 
     public JdkCompiler(ClassLoader classLoader) {
-        this.classLoader = classLoader == null ? Thread.currentThread().getContextClassLoader() : classLoader;
+        this.classLoader = classLoader == null ? currentThread().getContextClassLoader() : classLoader;
         this.compiler = getSystemJavaCompiler();
         this.locale = getDefault();
         this.charset = UTF_8;
@@ -188,7 +190,7 @@ public class JdkCompiler extends AbstractCompiler {
     }
 
     private List<Class<?>> compile(Map<String, String> sourceCodeMap) throws Throwable {
-        long startTime = System.currentTimeMillis();
+        long startTime = currentTimeMillis();
         assertInitialStatus();
         int size = sourceCodeMap.size();
         List<Class<?>> compiledClasses = emptyList();
@@ -215,7 +217,7 @@ public class JdkCompiler extends AbstractCompiler {
                 Boolean result = task.call();
 
                 logger.info("The result of the compilation: {}, cost: {} ms, path: '{}', classes: {}, diagnostics: {}", result,
-                        System.currentTimeMillis() - startTime, outputDirectory, classFiles.keySet(), diagnosticCollector.getDiagnostics());
+                        currentTimeMillis() - startTime, outputDirectory, classFiles.keySet(), diagnosticCollector.getDiagnostics());
 
             }
 

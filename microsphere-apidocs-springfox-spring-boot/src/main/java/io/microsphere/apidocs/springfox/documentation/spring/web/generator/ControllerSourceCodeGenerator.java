@@ -33,7 +33,7 @@ public interface ControllerSourceCodeGenerator {
      *
      * @param interfaceClass     the class of interface
      * @param interfaceImplClass the implementation class of interface
-     * @param injectedBeanName   the name of bean will be injected
+     * @param injectedBeanName   the name of the bean to be injected
      * @return the source code for {@link Controller}
      */
     String generate(Class<?> interfaceClass, Class<?> interfaceImplClass, String injectedBeanName);

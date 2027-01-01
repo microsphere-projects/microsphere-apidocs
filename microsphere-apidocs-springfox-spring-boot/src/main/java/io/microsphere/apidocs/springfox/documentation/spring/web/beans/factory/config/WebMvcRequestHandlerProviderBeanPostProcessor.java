@@ -43,7 +43,7 @@ import static springfox.documentation.builders.BuilderDefaults.nullToEmptyList;
 import static springfox.documentation.spi.service.contexts.Orderings.byPatternsCondition;
 
 /**
- * {@link BeanPostProcessor} for {@link WebMvcRequestHandlerProvider} for Spring Framework 5.3+
+ * {@link BeanPostProcessor} for {@link WebMvcRequestHandlerProvider} on Spring Framework 5.3+
  *
  * @author <a href="mailto:mercyblitz@gmail.com">Mercy</a>
  * @see WebMvcRequestHandlerProvider

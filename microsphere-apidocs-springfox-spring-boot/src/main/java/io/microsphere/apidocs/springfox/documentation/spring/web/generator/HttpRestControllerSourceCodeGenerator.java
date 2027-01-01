@@ -17,7 +17,6 @@
 
 package io.microsphere.apidocs.springfox.documentation.spring.web.generator;
 
-
 import io.microsphere.apidocs.springfox.documentation.spring.web.annotation.HttpDocumentation;
 
 import java.lang.annotation.Annotation;

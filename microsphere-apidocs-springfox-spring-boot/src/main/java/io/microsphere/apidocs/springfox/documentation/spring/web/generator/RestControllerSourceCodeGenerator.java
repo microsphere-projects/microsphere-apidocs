@@ -60,6 +60,7 @@ import static io.microsphere.constants.SymbolConstants.SPACE;
 import static io.microsphere.constants.SymbolConstants.SPACE_CHAR;
 import static io.microsphere.util.ClassUtils.isSimpleType;
 import static java.beans.Introspector.decapitalize;
+import static java.lang.String.valueOf;
 import static java.lang.reflect.Array.get;
 import static java.lang.reflect.Array.getLength;
 import static java.util.Collections.emptyMap;
@@ -74,7 +75,7 @@ import static org.springframework.util.StringUtils.arrayToCommaDelimitedString;
 import static org.springframework.util.StringUtils.hasText;
 
 /**
- * Abstract Delegating {@link ControllerSourceCodeGenerator} class for {@link RestController}
+ * Abstract {@link ControllerSourceCodeGenerator} for {@link RestController}
  *
  * @author <a href="mailto:mercyblitz@gmail.com">Mercy</a>
  * @since 1.0.0
@@ -582,7 +583,7 @@ public abstract class RestControllerSourceCodeGenerator implements ControllerSou
             annotationAttributes.put("value", attributes[0]);
         } else {
             for (int i = 0; i < times * 2; ) {
-                String name = String.valueOf(attributes[i++]);
+                String name = valueOf(attributes[i++]);
                 Object value = attributes[i++];
                 annotationAttributes.put(name, value);
             }
@@ -643,7 +644,7 @@ public abstract class RestControllerSourceCodeGenerator implements ControllerSou
         } else if (value.getClass().isArray()) {
             return resolveAnnotationArrayAttribute(value);
         }
-        return String.valueOf(value);
+        return valueOf(value);
     }
 
     private String resolveAnnotationClassAttribute(Class<?> value) {
